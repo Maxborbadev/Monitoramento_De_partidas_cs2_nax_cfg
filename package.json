@@ -1,0 +1,15 @@
+{
+  "name": "centro-de-comando-nax-cs2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Extensão do PhoneBox para acompanhar Counter-Strike 2 em tempo real.",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "start": "node --env-file=.env bridge/server.js",
+    "check": "node --check bridge/server.js && node --check bridge/gsi.js && node --check bridge/normalizer.js && node --check bridge/adr.js && node --check bridge/bomb-timer.js && node --check bridge/phonebox.js && node --check hardware/monitor.js && node --check hardware/collectors/system.js && node --check hardware/collectors/nvidia-smi.js && node --check hardware/collectors/libre-hardware-monitor.js && node --check hardware/collectors/frame-metrics.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
