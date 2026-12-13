@@ -106,3 +106,5 @@ node .\scripts\sync-phonebox-html.mjs
 ## Publicação no GitHub
 
 O nome do pacote e do projeto é `centro-de-comando-cs2`; o crédito público do autor é **borbadev**. O `.gitignore` exclui `node_modules`, logs, `.env` e `config/gamestate_integration_nax.cfg`, que contém o token privado. **Não remova essas exclusões nem publique o token.** O arquivo `config/gamestate_integration_nax.cfg.example` não contém o token local e pode ser versionado.
+
+O mapa local dos nomes de skins usa dados do projeto [ByMykel CSGO-API](https://github.com/ByMykel/CSGO-API), sob licença MIT; os nomes e marcas de Counter-Strike pertencem à Valve. O identificador `paintkit` recebido pelo GSI é usado para procurar o nome correspondente sem depender de conexão externa durante a partida.

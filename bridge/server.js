@@ -4,6 +4,7 @@ import { mergeGsiPayload, normalizeGsiState } from './normalizer.js';
 import { createPhoneBoxPublisher } from './phonebox.js';
 import { createAdrTracker } from './adr.js';
 import { createBombTimer } from './bomb-timer.js';
+import { createHeadshotTracker } from './headshots.js';
 
 const host = process.env.HOST || '127.0.0.1';
 const port = Number.parseInt(process.env.PORT || '3000', 10);
@@ -13,6 +14,7 @@ const phonebox = createPhoneBoxPublisher({
 });
 const adrTracker = createAdrTracker();
 const bombTimer = createBombTimer();
+const headshotTracker = createHeadshotTracker();
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT precisa ser um número entre 1 e 65535.');
@@ -37,6 +39,17 @@ const handleGsi = createGsiHandler({
     });
     normalizedState.player.damageRound = damage.roundDamage;
     normalizedState.player.adr = damage.adr;
+    const headshots = headshotTracker.update({
+      map: normalizedState.match.map,
+      roundIndex: normalizedState.match.roundIndex,
+      playerId: rawGameState.player?.steamid,
+      roundHeadshots: normalizedState.player.roundHeadshotKills,
+      roundKills: normalizedState.player.roundKills,
+    });
+    normalizedState.player.stats.headshotKills = headshots.headshotKills;
+    normalizedState.player.stats.headshotRate = headshots.headshotRate;
+    normalizedState.player.headshotTrackingComplete = headshots.trackingComplete;
+    normalizedState.player.headshotSampleStartRound = headshots.sampleStartRound;
     Object.assign(normalizedState.match, bombTimer.update(normalizedState.match));
     phonebox.publish(normalizedState);
     console.log(`[GSI] Pacote autenticado recebido (${packetCount}).`);

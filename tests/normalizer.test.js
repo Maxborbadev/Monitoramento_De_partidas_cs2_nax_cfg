@@ -17,7 +17,7 @@ test('normalizes documented match, player, score, and active weapon fields', () 
       match_stats: { kills: 8, deaths: 4, assists: 2, mvps: 1, score: 12 },
       weapons: {
         weapon_0: { name: 'weapon_knife', type: 'Knife', state: 'holstered' },
-        weapon_1: { name: 'weapon_m4a1', type: 'Rifle', state: 'active', ammo_clip: 25, ammo_reserve: 75 },
+        weapon_1: { name: 'weapon_m4a1', type: 'Rifle', paintkit: 'cu_m4a1_hyper_beast', state: 'active', ammo_clip: 25, ammo_reserve: 75 },
       },
     },
   };
@@ -38,7 +38,7 @@ test('normalizes documented match, player, score, and active weapon fields', () 
   assert.equal(normalized.player.hasDefuseKit, false);
   assert.equal(normalized.player.stats.kills, 8);
   assert.deepEqual(normalized.player.weapon, {
-    name: 'weapon_m4a1', type: 'Rifle', state: 'active', ammoClip: 25, ammoReserve: 75,
+    name: 'weapon_m4a1', type: 'Rifle', skinId: 'cu_m4a1_hyper_beast', state: 'active', ammoClip: 25, ammoReserve: 75,
   });
 });
 
@@ -122,7 +122,7 @@ test('clears previous-round bomb and damage fields when the round index advances
     round: { phase: 'live', bomb: 'planted' },
     bomb: { state: 'planted', countdown: '12.0' },
     phase_countdowns: { phase: 'bomb', phase_ends_in: '12.0' },
-    player: { state: { health: 40, round_totaldmg: 87 } },
+    player: { state: { health: 40, round_totaldmg: 87, round_kills: 2, round_killhs: 1 } },
   };
   const next = mergeGsiPayload(previous, { map: { round: 4 } });
   const normalized = normalizeGsiState(next);
@@ -131,6 +131,8 @@ test('clears previous-round bomb and damage fields when the round index advances
   assert.equal(normalized.match.bombCountdownSeconds, null);
   assert.equal(normalized.player.health, 40);
   assert.equal(normalized.player.roundDamage, null);
+  assert.equal(normalized.player.roundKills, null);
+  assert.equal(normalized.player.roundHeadshotKills, null);
 });
 
 test('normalizes only same-team players and omits the roster when GSI does not send it', () => {
@@ -162,4 +164,40 @@ test('normalizes only same-team players and omits the roster when GSI does not s
 
   const unavailable = normalizeGsiState({ player: { team: 'CT' } });
   assert.equal(unavailable.player.teammates, null);
+});
+
+test('normalizes omitted defusekit as no kit for a living CT', () => {
+  const withKit = normalizeGsiState({ player: { team: 'CT', state: { health: 100, defusekit: true } } });
+  const withoutKit = normalizeGsiState({ player: { team: 'CT', state: { health: 100, defusekit: false } } });
+  const unavailable = normalizeGsiState({ player: { team: 'CT', state: { health: 100 } } });
+  assert.equal(withKit.player.hasDefuseKit, true);
+  assert.equal(withoutKit.player.hasDefuseKit, false);
+  assert.equal(unavailable.player.hasDefuseKit, false);
+  assert.equal(normalizeGsiState({ player: { team: 'CT' } }).player.hasDefuseKit, null);
+});
+
+test('clears a defuse kit when GSI reports the state field was removed', () => {
+  const previous = { player: { team: 'CT', state: { health: 100, defusekit: true } } };
+  const next = mergeGsiPayload(previous, {
+    player: { state: { health: 100 } },
+    previously: { player: { state: { defusekit: true } } },
+  });
+  assert.equal(next.player.state.defusekit, false);
+  assert.equal(normalizeGsiState(next).player.hasDefuseKit, false);
+});
+
+test('counts alive players only from team entries with health supplied by GSI', () => {
+  const state = normalizeGsiState({
+    allplayers: {
+      ct1: { team: 'CT', state: { health: 100 } },
+      ct2: { team: 'CT', state: { health: 0 } },
+      ct3: { team: 'CT' },
+      t1: { team: 'T', state: { health: 55 } },
+    },
+  });
+  assert.deepEqual(state.match.alivePlayers, {
+    ct: { alive: null, observed: 3, withHealth: 2 },
+    t: { alive: 1, observed: 1, withHealth: 1 },
+  });
+  assert.deepEqual(normalizeGsiState({}).match.alivePlayers, { ct: null, t: null });
 });

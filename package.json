@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node --env-file=.env bridge/server.js",
-    "check": "node --check bridge/server.js && node --check bridge/gsi.js && node --check bridge/normalizer.js && node --check bridge/adr.js && node --check bridge/bomb-timer.js && node --check bridge/phonebox.js && node --check hardware/monitor.js && node --check hardware/collectors/system.js && node --check hardware/collectors/nvidia-smi.js && node --check hardware/collectors/libre-hardware-monitor.js && node --check hardware/collectors/frame-metrics.js",
+    "check": "node --check bridge/server.js && node --check bridge/gsi.js && node --check bridge/normalizer.js && node --check bridge/adr.js && node --check bridge/headshots.js && node --check bridge/bomb-timer.js && node --check bridge/phonebox.js && node --check hardware/monitor.js && node --check hardware/collectors/system.js && node --check hardware/collectors/nvidia-smi.js && node --check hardware/collectors/libre-hardware-monitor.js && node --check hardware/collectors/frame-metrics.js",
     "test": "node --test tests/*.test.js"
   }
 }

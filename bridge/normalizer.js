@@ -57,6 +57,11 @@ function startsNewMatch(current, incoming) {
 
 export function mergeGsiPayload(current, incoming) {
   if (!isRecord(incoming)) return current;
+  const previousPlayerState = incoming.previously?.player?.state;
+  const nextPlayerState = incoming.player?.state;
+  const defuseKitRemoved = isRecord(previousPlayerState)
+    && Object.hasOwn(previousPlayerState, 'defusekit')
+    && (!isRecord(nextPlayerState) || !Object.hasOwn(nextPlayerState, 'defusekit'));
   let base = startsNewMatch(current, incoming) ? Object.create(null) : current;
   const oldRound = current?.map?.round;
   const newRound = incoming?.map?.round;
@@ -70,10 +75,14 @@ export function mergeGsiPayload(current, incoming) {
       if (isRecord(base.player.state)) {
         base.player.state = Object.assign(Object.create(null), base.player.state);
         delete base.player.state.round_totaldmg;
+        delete base.player.state.round_kills;
+        delete base.player.state.round_killhs;
       }
     }
   }
-  return mergeRecord(base, incoming);
+  const merged = mergeRecord(base, incoming);
+  if (defuseKitRemoved && isRecord(merged.player?.state)) merged.player.state.defusekit = false;
+  return merged;
 }
 
 function normalizeRoundWins(value) {
@@ -101,10 +110,37 @@ function getActiveWeapon(weapons) {
   return {
     name: text(weapon.name),
     type: text(weapon.type),
+    skinId: text(weapon.paintkit),
     state: text(weapon.state),
     ammoClip: finiteNumber(weapon.ammo_clip),
     ammoReserve: finiteNumber(weapon.ammo_reserve),
   };
+}
+
+function normalizeAliveCounts(allPlayers) {
+  const counts = {
+    ct: { alive: 0, observed: 0, withHealth: 0 },
+    t: { alive: 0, observed: 0, withHealth: 0 },
+  };
+  if (!allPlayers) return { ct: null, t: null };
+
+  for (const player of Object.values(allPlayers)) {
+    if (!isRecord(player)) continue;
+    const team = player.team === 'CT' ? counts.ct : player.team === 'T' ? counts.t : null;
+    if (!team) continue;
+    team.observed += 1;
+    const state = isRecord(player.state) ? player.state : {};
+    const health = finiteNumber(state.health, { min: 0 });
+    if (health === null) continue;
+    team.withHealth += 1;
+    if (health > 0) team.alive += 1;
+  }
+
+  return Object.fromEntries(Object.entries(counts).map(([side, count]) => [side, count.observed === 0 ? null : {
+    alive: count.withHealth === count.observed ? count.alive : null,
+    observed: count.observed,
+    withHealth: count.withHealth,
+  }]));
 }
 
 export function normalizeGsiState(rawState, updatedAt = null) {
@@ -131,6 +167,7 @@ export function normalizeGsiState(rawState, updatedAt = null) {
   const playerTeam = text(player.team);
   const playerName = text(player.name);
   const localSteamId = text(player.steamid);
+  const alivePlayers = normalizeAliveCounts(allPlayers);
   const teammates = playerTeam && allPlayers
     ? Object.entries(allPlayers)
       .filter(([id, ally]) => isRecord(ally) && text(ally.team) === playerTeam
@@ -181,11 +218,14 @@ export function normalizeGsiState(rawState, updatedAt = null) {
       bombCountdownType: countdownType,
       roundWinner: text(round.win_team),
       roundWins: normalizeRoundWins(map.round_wins),
+      alivePlayers,
     },
     player: {
       name: playerName,
       team: playerTeam,
-      hasDefuseKit: player.team === 'CT' && health !== null ? playerState.defusekit === true : null,
+      hasDefuseKit: playerTeam === 'CT' && health !== null
+        ? playerState.defusekit === true
+        : null,
       teammates,
       activity: text(player.activity),
       alive: health === null ? null : health > 0,
@@ -193,6 +233,8 @@ export function normalizeGsiState(rawState, updatedAt = null) {
       armor: finiteNumber(playerState.armor),
       money: finiteNumber(playerState.money),
       roundDamage: finiteNumber(playerState.round_totaldmg),
+      roundKills: finiteNumber(playerState.round_kills),
+      roundHeadshotKills: finiteNumber(playerState.round_killhs),
       stats: {
         kills: finiteNumber(stats.kills),
         deaths: finiteNumber(stats.deaths),
