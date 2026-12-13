@@ -3,7 +3,7 @@ Add-Type -AssemblyName System.Drawing
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $mapsPath = Join-Path $projectRoot 'phonebox/assests/maps'
-$htmlPath = Join-Path $projectRoot 'phonebox/nax-cs2.html'
+$htmlPath = Join-Path $projectRoot 'phonebox/centro-de-comando-cs2.html'
 if (-not (Test-Path -LiteralPath $mapsPath)) { throw "Pasta de mapas não encontrada: $mapsPath" }
 
 $images = [ordered]@{}

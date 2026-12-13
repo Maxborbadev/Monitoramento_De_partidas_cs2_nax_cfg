@@ -72,7 +72,7 @@ function Find-NaxCs2ConfigFolder {
 }
 
 function Show-NaxMessage {
-    param([string]$Message, [string]$Title = 'CENTRO DE COMANDO NAX-CS2', [string]$Icon = 'Information')
+    param([string]$Message, [string]$Title = 'CENTRO DE COMANDO CS2', [string]$Icon = 'Information')
     Add-Type -AssemblyName System.Windows.Forms
     $messageIcon = [System.Windows.Forms.MessageBoxIcon]$Icon
     [void][System.Windows.Forms.MessageBox]::Show($Message, $Title, [System.Windows.Forms.MessageBoxButtons]::OK, $messageIcon)

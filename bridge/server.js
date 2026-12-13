@@ -47,7 +47,7 @@ const server = createServer((request, response) => {
   if (request.method === 'GET' && request.url === '/health') {
     response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
     response.end(JSON.stringify({
-      service: 'Centro de Comando NAX-CS2',
+      service: 'Centro de Comando CS2',
       status: 'ok',
       stage: 6,
       gsi: 'configured',
@@ -85,12 +85,12 @@ const server = createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`[NAX] Base local iniciada em http://${host}:${port}`);
-  console.log(`[NAX] Saúde: http://${host}:${port}/health`);
-  console.log(`[NAX] Estado GSI: http://${host}:${port}/gsi/status`);
-  console.log(`[NAX] Estado normalizado: http://${host}:${port}/gsi/state`);
-  console.log(`[NAX] PhoneBox: ${process.env.PHONEBOX_URL || 'http://127.0.0.1:8765'}/api/push/${process.env.PHONEBOX_PUSH_KEY || 'nax-cs2'}`);
-  console.log(`[NAX] Recebendo GSI em http://${host}:${port}/gsi`);
+  console.log(`[BORBADEV/CS2] Serviço local em http://${host}:${port}`);
+  console.log(`[BORBADEV/CS2] Saúde: http://${host}:${port}/health`);
+  console.log(`[BORBADEV/CS2] Estado GSI: http://${host}:${port}/gsi/status`);
+  console.log(`[BORBADEV/CS2] Estado normalizado: http://${host}:${port}/gsi/state`);
+  console.log(`[BORBADEV/CS2] PhoneBox: ${process.env.PHONEBOX_URL || 'http://127.0.0.1:8765'}/api/push/${process.env.PHONEBOX_PUSH_KEY || 'borbadev-cs2'}`);
+  console.log(`[BORBADEV/CS2] Recebendo GSI em http://${host}:${port}/gsi`);
   phonebox.start();
 });
 
@@ -106,6 +106,6 @@ const bombClock = setInterval(() => {
 bombClock.unref?.();
 
 server.on('error', (error) => {
-  console.error(`[NAX] Falha ao iniciar: ${error.message}`);
+  console.error(`[BORBADEV/CS2] Falha ao iniciar: ${error.message}`);
   process.exitCode = 1;
 });

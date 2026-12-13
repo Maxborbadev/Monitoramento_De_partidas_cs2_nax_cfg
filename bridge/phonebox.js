@@ -9,7 +9,7 @@ function validateLoopbackBaseUrl(value) {
 
 export function createPhoneBoxPublisher({
   baseUrl = process.env.PHONEBOX_URL || 'http://127.0.0.1:8765',
-  key = process.env.PHONEBOX_PUSH_KEY || 'nax-cs2',
+  key = process.env.PHONEBOX_PUSH_KEY || 'borbadev-cs2',
   fetchImpl = fetch,
   intervalMs = 50,
   retryMs = 5000,

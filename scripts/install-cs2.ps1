@@ -19,16 +19,18 @@ try {
         Write-Warning 'Não encontrei a pasta do CS2. A configuração foi criada no projeto; siga a instalação manual no README.'
     }
 
-    $startFile = Join-Path $projectRoot 'Iniciar-NAX-CS2.cmd'
+    $startFile = Join-Path $projectRoot 'Iniciar-CS2.cmd'
     $desktop = [Environment]::GetFolderPath('Desktop')
-    $shortcutPath = Join-Path $desktop 'Centro de Comando NAX-CS2.lnk'
+    $shortcutPath = Join-Path $desktop 'Centro de Comando CS2.lnk'
+    $oldShortcutPath = Join-Path $desktop 'Centro de Comando NAX-CS2.lnk'
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($shortcutPath)
     $shortcut.TargetPath = $startFile
     $shortcut.WorkingDirectory = $projectRoot
-    $shortcut.Description = 'Inicia o Centro de Comando NAX-CS2 em segundo plano.'
+    $shortcut.Description = 'Inicia o Centro de Comando CS2 em segundo plano.'
     $shortcut.IconLocation = "$env:SystemRoot\System32\shell32.dll,13"
     $shortcut.Save()
+    if (Test-Path -LiteralPath $oldShortcutPath) { Remove-Item -LiteralPath $oldShortcutPath -Force }
 
     Write-Output "Atalho criado: $shortcutPath"
     Write-Output 'Instalação concluída. Abra o atalho da área de trabalho para iniciar o painel.'

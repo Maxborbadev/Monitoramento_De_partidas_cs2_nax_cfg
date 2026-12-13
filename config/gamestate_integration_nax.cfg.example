@@ -1,4 +1,4 @@
-"Centro de Comando NAX-CS2"
+"Centro de Comando CS2"
 {
     "uri"               "http://127.0.0.1:3000/gsi"
     "timeout"           "5.0"

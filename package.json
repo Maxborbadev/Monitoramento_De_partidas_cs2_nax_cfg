@@ -1,5 +1,6 @@
 {
-  "name": "centro-de-comando-nax-cs2",
+  "name": "centro-de-comando-cs2",
+  "author": "Borbadev",
   "version": "0.1.0",
   "private": true,
   "type": "module",
